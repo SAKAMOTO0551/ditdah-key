@@ -305,7 +305,7 @@ nav.tabs button.cur{color:var(--ink);background:var(--panel)}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const toast=(t,ms=1800)=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms)};
 const U=n=>`7e1d000${n}-6a5f-4c1b-9d2e-3d1a0b0c0d0e`;
 const enc=new TextEncoder(),dec=new TextDecoder();
 
@@ -319,19 +319,23 @@ const cfgStr=()=>Object.keys(DEF).map(k=>`${k}=${cfg[k]}`).join(';');
 
 // ---------- Bluetooth ----------
 let dev=null,ch={},gq=Promise.resolve(),status={};
-const gatt=f=>(gq=gq.then(f).catch(e=>{console.warn(e);toast('Bluetooth error: '+(e.message||e).slice(0,40))}));
+const gatt=f=>(gq=gq.then(f).catch(e=>{console.warn(e);toast('Bluetooth error: '+(e.message||e),8000)}));
 async function connect(){
   if(!navigator.bluetooth){$('#noBt').hidden=false;toast('Use Chrome to connect');return}
+  let step='select';
   try{
     dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'DitDah'}],optionalServices:[U(1)]});
     dev.addEventListener('gattserverdisconnected',()=>{setMode('off');toast('Disconnected')});
-    toast('Connecting…');
-    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(U(1));
+    toast('Connecting…',60000);
+    let srv;step='connect';
+    for(let i=0;i<3;i++){try{srv=await dev.gatt.connect();break}catch(e){if(i==2)throw e;await new Promise(r=>setTimeout(r,800))}}
+    step='service';const svc=await srv.getPrimaryService(U(1));
+    step='chars';
     ch={cfg:await svc.getCharacteristic(U(2)),st:await svc.getCharacteristic(U(3)),evt:await svc.getCharacteristic(U(4)),cmd:await svc.getCharacteristic(U(5))};
     ch.evt.addEventListener('characteristicvaluechanged',e=>onEvt(dec.decode(e.target.value)));
-    await ch.evt.startNotifications();
-    await reload();setMode('live');toast('Connected');
-  }catch(e){if(e.name!=='NotFoundError')toast('Could not connect: '+(e.message||e).slice(0,40))}
+    step='notify';await ch.evt.startNotifications();
+    step='read';await reload();setMode('live');toast('Connected');
+  }catch(e){if(e.name!=='NotFoundError'){console.error(step,e);toast('Could not connect ['+step+']: '+(e.message||e),10000)}}
 }
 async function reload(){
   cfg=parseCfg(dec.decode(await ch.cfg.readValue()));
