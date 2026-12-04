@@ -1,0 +1,7 @@
+# name: extra-symbols
+# One code per line: <dots/dashes> <output>
+-.-.-- !
+.-... &
+-.-.-. ;
+..--.- _
+...-..- $

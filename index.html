@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DitDah Key Launcher</title>
+<style>
+@font-face{font-family:Doto;src:url(fonts/doto_black.ttf)}
+@font-face{font-family:SM;src:url(fonts/space_mono.ttf)}
+@font-face{font-family:SM;src:url(fonts/space_mono_bold.ttf);font-weight:700}
+:root{color-scheme:light dark;--bg:#f2f2f2;--panel:#fff;--ink:#111;--mute:#6b6b6b;--line:#dcdcdc;--red:#d71921;--ok:#1a7f37}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--panel:#141414;--ink:#f2f2f2;--mute:#8a8a8a;--line:#2a2a2a;--ok:#3fb950}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.app{max-width:620px;margin:0 auto;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 104px max(16px,env(safe-area-inset-left,0px))}
+.mono{font-family:SM}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+.icon{width:44px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+header h1{font-family:Doto;font-size:26px;line-height:1;margin:0;flex:1;white-space:nowrap}
+.chip{font-family:SM;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:20px;padding:9px 13px;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.led{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.chip.on .led{background:var(--red)}
+.banner{border-radius:16px;padding:12px 14px;font-size:13px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.banner.red{background:var(--red);color:#fff}
+.banner.grey{background:var(--panel);border:1px dashed var(--line);color:var(--mute)}
+.banner button{background:#fff;color:#000;border:0;border-radius:12px;font-family:SM;font-size:12px;padding:8px 12px;cursor:pointer;flex:none}
+.panel{background:var(--panel);border-radius:22px;padding:18px;margin-bottom:12px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+h2{font-family:SM;font-size:13px;font-weight:700;margin:0;letter-spacing:.02em}
+.ph span{font-size:12px;color:var(--mute);text-align:right}
+.lead{font-size:13px;color:var(--mute);margin:0 0 10px}
+.big{font-family:Doto;font-size:clamp(30px,8vw,40px);line-height:1.05;margin:4px 0 6px}
+.btn{font-family:SM;font-size:12px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:14px;padding:11px 14px;cursor:pointer;white-space:nowrap;min-height:44px}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.steps li::before{content:counter(s);font-family:Doto;font-size:22px;line-height:1.1}
+.steps li.done::before{color:var(--ok)}
+.steps small{display:block;color:var(--mute);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:Doto;font-size:22px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-family:SM;font-size:10px;color:var(--mute)}
+.out{font-family:Doto;font-size:28px;min-height:48px;line-height:1.2;overflow-wrap:anywhere;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px}
+.out .cur{color:var(--red)}
+.key{border-top:1px solid var(--line);padding:14px 0}
+.key:first-of-type{border-top:0;padding-top:4px}
+.key .kh{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.cap{width:38px;height:38px;border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-family:SM;font-size:11px;font-weight:700;flex:none}
+.cap.r{border-color:var(--red);color:var(--red)}
+.kh b{font-family:SM;font-size:14px;display:block}
+.kh small{color:var(--mute);font-size:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:10px;padding:5px 0}
+.f label{font-family:SM;font-size:12px;color:var(--mute)}
+select{font:14px SM;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 2px;border-top:1px solid var(--line)}
+.row.first{border-top:0;padding-top:2px}
+.row b{font-family:SM;font-size:13px;font-weight:400}
+.row small{display:block;color:var(--mute);font-size:12px;font-family:-apple-system,"Hiragino Sans",sans-serif}
+.val{font-family:Doto;font-size:22px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--red);height:32px;margin:0 0 4px}
+.tg{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.tg:checked{background:var(--red)}.tg:checked::after{left:23px}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.checks label{font-family:SM;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.ruler{display:flex;height:26px;align-items:center;margin:4px 0}
+.ruler i{display:block;height:12px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;font-family:SM;font-size:11px;color:var(--mute)}
+.tl{position:relative;height:60px;border-radius:12px;background:var(--bg);overflow:hidden;margin:10px 0 4px}
+.tl i{position:absolute;height:16px;border-radius:8px}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pad{border-radius:16px;height:64px;font-family:SM;font-size:12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.pad.down{background:var(--ink);color:var(--bg)}
+.verdict{font-size:13px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+.search{width:100%;font:16px SM;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 6px}
+.cat{font-family:SM;font-size:11px;color:var(--mute);margin:14px 0 2px}
+.code{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.code .ch{font-family:Doto;font-size:24px;text-align:center}
+.code .ch.op{font-family:SM;font-size:10px;font-weight:700}
+.dd{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dd i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+.dd i.s{width:8px}.dd i.l{width:24px}
+.dd em{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
+.src{font-family:SM;font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:2px 6px;white-space:nowrap}
+.pack{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pack b{font-family:SM;font-size:13px;font-weight:400;display:block}
+.pack small{color:var(--mute);font-size:12px}
+pre{font:12px/1.5 SM;background:var(--bg);border-radius:12px;padding:10px 12px;overflow-x:auto;margin:8px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"+";font-family:SM;color:var(--mute)}
+details[open] summary::after{content:"−"}
+details p,details ol{font-size:14px;margin:8px 0 0;color:var(--ink)}
+details ol{padding-left:20px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+nav.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav.tabs button{font-family:Doto;font-size:15px;border:0;background:none;color:var(--mute);padding:10px 0;border-radius:14px;cursor:pointer}
+nav.tabs button.cur{color:var(--ink);background:var(--panel)}
+.layer{position:fixed;inset:0;z-index:20;pointer-events:none}
+.layer .shade{position:absolute;inset:0;background:#0008;opacity:0;transition:opacity .2s}
+.layer.open{pointer-events:auto}.layer.open .shade{opacity:1}
+.sheet{position:absolute;top:0;bottom:0;left:0;width:min(88vw,380px);background:var(--panel);transform:translateX(-100%);transition:transform .22s;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 24px;overflow-y:auto}
+.layer.open .sheet{transform:none}
+.sheet h3{font-family:Doto;font-size:24px;margin:4px 0 6px}
+.sheet h4{font-family:SM;font-size:11px;color:var(--mute);font-weight:400;margin:20px 0 4px}
+.foot{font-family:SM;font-size:11px;color:var(--mute);margin-top:24px}
+.toast{position:fixed;z-index:30;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-family:SM;font-size:12px;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="icon" id="burger" aria-label="Settings"><svg width="22" height="16"><g fill="currentColor"><circle cx="3" cy="3" r="2"/><circle cx="11" cy="3" r="2"/><circle cx="19" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="11" cy="13" r="2"/><circle cx="19" cy="13" r="2"/></g></svg></button>
+    <h1>DITDAH KEY</h1>
+    <button class="chip" id="conn"><span class="led"></span><span id="connTxt">CONNECT</span></button>
+  </header>
+  <div class="banner red" id="pausedBar" hidden><span>MANUAL：モールス入力を止めています</span><button id="resume">RESUME</button></div>
+  <div class="banner grey" id="demoBar" hidden><span>DEMO：デバイスにつながっていません。画面の操作だけ試せます</span></div>
+
+  <!-- HOME -->
+  <section id="t-home">
+    <div class="panel" id="homeOff">
+      <h2>SETUP</h2>
+      <p class="big">3 steps</p>
+      <ol class="steps" id="setupSteps">
+        <li id="st1"><div>スマホかPCのBluetooth設定で「DitDah Key」をペアリング<small>キーボードとして登録されます。初回だけ</small></div></li>
+        <li id="st2"><div>右上の CONNECT を押して「DitDah Key」を選ぶ<small>Chrome（Android / Mac / Windows）が必要です。iPhoneのSafariは非対応</small></div></li>
+        <li id="st3"><div>INPUT タブの TEST で、キーが反応するか確かめる<small>あとは KEYS / INPUT で好みに調整</small></div></li>
+      </ol>
+      <div class="actions" style="grid-template-columns:1fr 1fr"><button class="btn red" id="connect2">CONNECT</button><button class="btn" id="demoBtn">TRY DEMO</button></div>
+      <p class="lead" id="noBt" hidden style="margin-top:10px">このブラウザはBluetooth接続に対応していません。ChromeでこのページのURLを開いてください。</p>
+    </div>
+    <div class="panel" id="homeOn" hidden>
+      <div class="ph"><h2>STATUS</h2><span id="fwTxt"></span></div>
+      <div class="grid2">
+        <div class="stat"><b id="sTyping">ON</b><span>MORSE INPUT</span></div>
+        <div class="stat"><b id="sEng">英数</b><span>ENGLISH LOCK</span></div>
+        <div class="stat"><b id="sPacks">0</b><span>CODE PACKS</span></div>
+        <div class="stat"><b id="sSleep">10 MIN</b><span>SLEEP AFTER</span></div>
+      </div>
+      <div class="actions"><button class="btn" id="aPause">PAUSE</button><button class="btn" id="aEng">TEST EN</button><button class="btn" id="aSleep">SLEEP</button></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>LIVE OUTPUT</h2><span>デバイスが打った文字</span></div>
+      <div class="out" id="live">&nbsp;</div>
+      <p class="lead" style="margin:8px 0 0">打った文字はここと、つないだ端末の入力欄の両方に出ます。</p>
+    </div>
+  </section>
+
+  <!-- KEYS -->
+  <section id="t-keys" hidden>
+    <div class="panel">
+      <h2>KEYS</h2>
+      <p class="lead">3つのキーと、2つの同時押しの役割です。変えるとすぐデバイスに保存されます。</p>
+      <div class="key"><div class="kh"><span class="cap">K1</span><div><b>KEY1</b><small>親指で押すキー</small></div></div>
+        <div class="f"><label>PRESS</label><select id="k1"></select></div></div>
+      <div class="key"><div class="kh"><span class="cap r">TR</span><div><b>TRIGGER</b><small>人差し指で引くキー（Chain Key）</small></div></div>
+        <div class="f"><label>PRESS</label><select id="ck"></select></div></div>
+      <div class="key"><div class="kh"><span class="cap">K2</span><div><b>KEY2</b><small>モードキー</small></div></div>
+        <div class="f"><label>TAP</label><select id="k2t"></select></div>
+        <div class="f"><label>HOLD</label><select id="k2h"></select></div></div>
+      <div class="key"><div class="kh"><span class="cap">+</span><div><b>COMBOS</b><small>KEY2と同時に押す</small></div></div>
+        <div class="f"><label>KEY1 + KEY2</label><select id="c1"></select></div>
+        <div class="f"><label>TRIGGER + KEY2</label><select id="c2"></select></div></div>
+    </div>
+    <div class="panel">
+      <h2>ACTIONS</h2>
+      <div id="actList" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- INPUT -->
+  <section id="t-input" hidden>
+    <div class="panel">
+      <div class="ph"><h2>TEST</h2><span id="testSrc">デバイスで打つ</span></div>
+      <p class="lead">押した長さと間が流れます。設定を変えながら、ここで確かめてください。</p>
+      <div class="tl" id="tl"></div>
+      <div class="legend"><span>● KEY1</span><span style="color:var(--red)">● TRIGGER</span><span>● KEY2</span></div>
+      <div class="out" id="testOut">&nbsp;</div>
+      <div class="pads" id="pads" hidden><button class="pad" data-k="1">KEY1</button><button class="pad" data-k="c">TRIGGER</button><button class="pad" data-k="2">KEY2</button></div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="stat"><b id="tDit">–</b><span>DIT HOLD</span></div>
+        <div class="stat"><b id="tDah">–</b><span>DAH HOLD</span></div>
+        <div class="stat"><b id="tGap">–</b><span>GAP SPREAD</span></div>
+        <div class="stat"><b id="tWpm">–</b><span>EST. WPM</span></div>
+      </div>
+      <div class="verdict" id="verdict">10回ほど打つと、リズムのばらつきと、文字が途中で切れそうな間を判定します。</div>
+      <button class="btn" id="tClear" style="margin-top:10px">CLEAR</button>
+    </div>
+    <div class="panel">
+      <h2>GAPS</h2>
+      <p class="lead">どれだけ手を止めたら区切りとみなすか。</p>
+      <div class="ruler" id="ruler"></div>
+      <div class="legend"><span>━ DIT / DAH</span><span>┄ LETTER GAP</span><span>┄ WORD GAP</span></div>
+      <div class="row"><b>LETTER GAP<small>この時間あくと1文字が確定</small></b><span class="val" id="v-lg"></span></div>
+      <input type="range" id="lg" min="150" max="1200" step="10">
+      <div class="row"><b>WORD GAP<small>この時間あくとスペースが入る</small></b><span class="val" id="v-wg"></span></div>
+      <input type="range" id="wg" min="400" max="3000" step="50">
+    </div>
+    <div class="panel">
+      <h2>SENSITIVITY</h2>
+      <div class="row first"><b>DEBOUNCE<small>キーの細かい揺れを無視する時間</small></b><span class="val" id="v-db"></span></div>
+      <input type="range" id="db" min="0" max="30">
+      <div class="row"><b>MIN PRESS<small>これより短い押下は無視</small></b><span class="val" id="v-mp"></span></div>
+      <input type="range" id="mp" min="0" max="80">
+      <div class="row"><b>KEY2 HOLD<small>この時間でKEY2の長押しと判定</small></b><span class="val" id="v-hold"></span></div>
+      <input type="range" id="hold" min="300" max="2000" step="50">
+    </div>
+    <div class="panel">
+      <h2>AUTO REPEAT</h2>
+      <div class="row first"><b>HOLD TO REPEAT<small>押し続けると同じ点を繰り返す</small></b><input type="checkbox" class="tg" id="rep"></div>
+      <div class="checks"><label><input type="checkbox" id="rk1"> KEY1</label><label><input type="checkbox" id="rk2"> TRIGGER</label></div>
+      <div class="row"><b>START AFTER<small>この時間押し続けたら連打開始</small></b><span class="val" id="v-rs"></span></div>
+      <input type="range" id="rs" min="150" max="1000" step="10">
+      <div class="row"><b>SPEED<small>連打の速さ（1分あたりの語数）</small></b><span class="val" id="v-wpm"></span></div>
+      <input type="range" id="wpm" min="5" max="35">
+    </div>
+  </section>
+
+  <!-- CODES -->
+  <section id="t-codes" hidden>
+    <div class="panel">
+      <div class="ph"><h2>CODES</h2><span id="codeCount"></span></div>
+      <p class="lead">打てる文字と操作の一覧です。●は短点、━は長点。</p>
+      <input class="search" id="q" placeholder="Search: a, ?, enter…" autocomplete="off">
+      <div id="codes"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>PACKS</h2><span>デバイス本体に保存</span></div>
+      <p class="lead">足りない文字や操作は、テキストファイル（.txt）で追加できます。一度入れたパックは、ファームウェアを更新しても残ります。</p>
+      <div id="packs"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><label class="btn red" for="file" style="display:inline-flex;align-items:center">ADD PACK (.txt)</label><input type="file" id="file" accept=".txt,text/plain" hidden><a class="btn" href="packs/extra-symbols.txt" download style="text-decoration:none;display:inline-flex;align-items:center">SAMPLE</a></div>
+      <details style="margin-top:8px"><summary>FORMAT</summary>
+        <p>1行に「打ち方 ＋ スペース ＋ 出力」。# で始まる行はメモです。出力は1文字か、{ } で囲んだ操作名。同じ打ち方を書くと、元の割り当てを上書きします。</p>
+<pre># name: my-symbols
+.-...      &amp;
+-.-.--     !
+...-.-     {ENTER}
+-.--.-.    {CTRL+Z}</pre>
+        <p>使える操作：{ENTER} {BKSP} {TAB} {ESC} {SPACE} {LEFT} {RIGHT} {UP} {DOWN} {EISU}、組み合わせ {CTRL+…} {SHIFT+…} {ALT+…} {CMD+…}</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="t-help" hidden>
+    <div class="panel">
+      <h2>HELP</h2>
+      <p class="lead">困ったときは、ここを見てください。</p>
+      <details><summary>日本語（ひらがな）になってしまう</summary>
+        <p>デバイスは、単語を打ち始めるたびに「英語に切り替えるキー」を自動で送っています。効いていないときは、左上 ●●● → ENGLISH LOCK の方式を変えて、TEST EN で確かめてください。</p>
+        <ol><li>Mac：英数（LANG2）</li><li>Android：まず英数、だめなら 無変換</li><li>それでもだめなら OFF にして、端末側の入力を英語に切り替えてください</li></ol></details>
+      <details><summary>記号（@ や " など）が違う文字になる</summary>
+        <p>端末がDitDah Keyを「日本語配列のキーボード」と思っているためです。英語（US）配列にしてください。</p>
+        <ol><li>Android：設定 → システム → キーボード → 物理キーボード → DitDah Key → 英語（米国）</li><li>Mac：システム設定 → キーボード → キーボードの種類を変更 → ANSI（US）</li></ol></details>
+      <details><summary>画面のキーボードで普通に入力したい</summary>
+        <p>KEY2を長押し（初期設定）すると MANUAL になり、モールス入力が止まります。もう一度長押しで戻ります。</p>
+        <p>Androidで画面のキーボード自体が出ないときは：設定 → システム → キーボード → 物理キーボード →「画面キーボードの使用」をオンにします。</p></details>
+      <details><summary>つながらない・CONNECTで見つからない</summary>
+        <ol><li>デバイスのスイッチを左右どちらかに倒すか、USBで給電します（真ん中は電源オフ）</li><li>LEDがうす青なら、つながるのを待っている状態です</li><li>ChromeでこのページをURLから開いていますか？（アプリ内ブラウザやiPhoneは非対応）</li><li>端末のBluetooth設定から一度「削除」して、ペアリングし直してください</li></ol></details>
+      <details><summary>スリープから戻すには</summary>
+        <p>KEY1かKEY2を押します（Chain Keyでは戻りません）。戻ると数秒で自動的につながります。眠るまでの時間は ●●● → SLEEP AFTER で変えられます。</p></details>
+      <details><summary>打ち込み先（スマホ／Mac）を切り替えたい</summary>
+        <p>いまは、使わない端末のBluetoothをオフにして切り替えます。キー操作だけで切り替える機能は、次のファームウェア（v0.4）で入れる予定です。</p></details>
+      <details><summary>LEDの色の意味</summary>
+        <p>うす青：接続待ち ／ 消灯：接続中 ／ うす赤：MANUAL（停止中） ／ 水色：KEY1 ／ オレンジ：TRIGGER ／ 緑：KEY2</p></details>
+      <details><summary>ファームウェアの更新</summary>
+        <p>Macで Arduino IDE を開き、KEY1を押したままUSBをつないでから書き込みます。設定とパックは本体に残ります。</p></details>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs"><div><button data-t="home" class="cur">HOME</button><button data-t="keys">KEYS</button><button data-t="input">INPUT</button><button data-t="codes">CODES</button><button data-t="help">HELP</button></div></nav>
+
+<div class="layer" id="drawer"><div class="shade"></div><div class="sheet">
+  <h3>SETTINGS</h3>
+  <h4>ENGLISH LOCK</h4>
+  <div class="row first"><b>METHOD<small>単語の打ち始めに送るキー</small></b></div>
+  <select id="eng"><option value="1">英数（Mac / 日本語キーボード）</option><option value="2">無変換（Android で効く場合）</option><option value="0">OFF</option></select>
+  <button class="btn wide" id="tryEng" style="margin-top:8px">TEST EN（"test" と打ってみる）</button>
+  <h4>POWER</h4>
+  <div class="row first"><b>SLEEP AFTER<small>操作がないと眠る。0で眠らない</small></b><span class="val" id="v-sl"></span></div>
+  <input type="range" id="sl" min="0" max="60">
+  <div class="row"><b>LED<small>明るさ</small></b><span class="val" id="v-led"></span></div>
+  <input type="range" id="led" min="0" max="100">
+  <h4>DEVICE</h4>
+  <div class="row first"><b>NAME</b><span class="mono" style="font-size:12px">DitDah Key</span></div>
+  <div class="row"><b>FIRMWARE</b><span class="mono" style="font-size:12px" id="fw2">–</span></div>
+  <div class="row"><b>DEFAULTS<small>設定を初期値に戻す（パックは残る）</small></b><button class="btn" id="reset">RESET</button></div>
+  <div class="row"><b>CONNECTION</b><button class="btn" id="disc">DISCONNECT</button></div>
+  <p class="foot">Powered by O.R.C.A.<br>Launcher v0.3</p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const U=n=>`7e1d000${n}-6a5f-4c1b-9d2e-3d1a0b0c0d0e`;
+const enc=new TextEncoder(),dec=new TextDecoder();
+
+// ---------- settings model (same keys as firmware) ----------
+const DEF={lg:350,wg:900,db:5,mp:15,rep:1,rk:3,rs:300,wpm:12,hold:600,k1:'dit',ck:'dah',k2t:'bksp',k2h:'pause',c1:'word',c2:'enter',eng:1,sl:10,led:40};
+let cfg={...DEF},mode='off'; // off | live | demo
+const ACT={dit:['DIT','短点'],dah:['DAH','長点'],bksp:['BKSP','1文字消す（打ちかけの文字があれば、それを取り消す）'],space:['SPACE','スペースを入れる'],enter:['ENTER','改行・送信。誤送信しないよう同時押しに置くのがおすすめ'],word:['DEL WORD','いまの単語をまとめて消す'],pause:['MANUAL','モールス入力を止める／戻す（画面のキーボードで打ちたいとき）'],eng:['ENGLISH','英語入力に切り替えるキーを送る'],sleep:['SLEEP','すぐ眠る（KEY1かKEY2で起きる）'],none:['—','何もしない']};
+const OPTS={k1:['dit','dah'],ck:['dit','dah'],k2t:['bksp','space','enter','word','pause','eng','sleep','none'],k2h:['pause','bksp','space','enter','word','eng','sleep','none'],c1:['word','enter','space','bksp','pause','eng','sleep','none'],c2:['enter','word','space','bksp','pause','eng','sleep','none']};
+const parseCfg=s=>{const o={...cfg};s.split(';').forEach(kv=>{const [k,v]=kv.split('=');if(k in DEF)o[k]=typeof DEF[k]==='number'?+v:v});return o};
+const cfgStr=()=>Object.keys(DEF).map(k=>`${k}=${cfg[k]}`).join(';');
+
+// ---------- Bluetooth ----------
+let dev=null,ch={},gq=Promise.resolve(),status={};
+const gatt=f=>(gq=gq.then(f).catch(e=>{console.warn(e);toast('Bluetooth error: '+(e.message||e).slice(0,40))}));
+async function connect(){
+  if(!navigator.bluetooth){$('#noBt').hidden=false;toast('Use Chrome to connect');return}
+  try{
+    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'DitDah'}],optionalServices:[U(1)]});
+    dev.addEventListener('gattserverdisconnected',()=>{setMode('off');toast('Disconnected')});
+    toast('Connecting…');
+    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(U(1));
+    ch={cfg:await svc.getCharacteristic(U(2)),st:await svc.getCharacteristic(U(3)),evt:await svc.getCharacteristic(U(4)),cmd:await svc.getCharacteristic(U(5))};
+    ch.evt.addEventListener('characteristicvaluechanged',e=>onEvt(dec.decode(e.target.value)));
+    await ch.evt.startNotifications();
+    await reload();setMode('live');toast('Connected');
+  }catch(e){if(e.name!=='NotFoundError')toast('Could not connect: '+(e.message||e).slice(0,40))}
+}
+async function reload(){
+  cfg=parseCfg(dec.decode(await ch.cfg.readValue()));
+  status={};dec.decode(await ch.st.readValue()).split(';').forEach(kv=>{const i=kv.indexOf('=');status[kv.slice(0,i)]=kv.slice(i+1)});
+  render();
+}
+const cmd=s=>mode==='live'?gatt(()=>ch.cmd.writeValue(enc.encode(s))):Promise.resolve();
+let saveT=null;
+function save(){render();clearTimeout(saveT);saveT=setTimeout(()=>{if(mode==='live')gatt(()=>ch.cfg.writeValue(enc.encode(cfgStr()))).then(()=>toast('Saved to device'));else toast(mode==='demo'?'Saved (demo)':'Not connected')},500)}
+
+// ---------- events from the device ----------
+let presses=[],down={},live='',liveCode='';
+function onEvt(s){
+  const [t,a]=[s.slice(0,2),s.slice(3)];
+  const k={'1':'1','c':'c','2':'2'}[t[1]];
+  if(t[0]==='d'&&k){down[k]=+a;if(k!=='2'){const r=k==='1'?cfg.k1:cfg.ck;liveCode+=r==='dah'?'-':'.'}drawLive()}
+  else if(t[0]==='u'&&k){if(down[k]!=null)presses.push({k,t0:down[k],t1:+a,at:performance.now()});down[k]=null;drawTest()}
+  else if(t==='ch'){liveCode='';if(a==='{DELWORD}')live=live.replace(/\S+\s?$/,'');else if(a.startsWith('?'))live+='?';else if(!a.startsWith('{'))live+=a;drawLive()}
+  else if(t==='sp'){live+=' ';drawLive()}
+  else if(t==='ac'){if(a==='bksp'){if(liveCode)liveCode='';else live=live.slice(0,-1)}if(a==='word')live=live.replace(/\S+\s?$/,'');drawLive()}
+  else if(t==='rp'){liveCode+=a;drawLive()}
+  else if(t==='ps'){status.paused=a;render()}
+  else if(t==='rl'){gatt(reload)}
+  else if(t==='zz'){toast('Device is sleeping')}
+  else if(t==='er'){toast('Device error: '+a)}
+}
+function drawLive(){const h=esc(live.slice(-60))+`<span class="cur">${esc(liveCode)}</span>`;$('#live').innerHTML=h||'&nbsp;';$('#testOut').innerHTML=h||'&nbsp;'}
+
+// ---------- TEST ----------
+const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),sd=a=>a.length<2?0:Math.sqrt(avg(a.map(x=>(x-avg(a))**2)));
+function drawTest(){
+  const W=$('#tl').clientWidth||300,span=8000,ps=presses.slice(-60);
+  const last=ps.length?ps[ps.length-1].t1:0;
+  $('#tl').innerHTML=ps.filter(p=>p.t1>last-span).map(p=>`<i style="top:${p.k==='c'?34:p.k==='2'?22:8}px;left:${(p.t0-(last-span))/span*W}px;width:${Math.max(4,(p.t1-p.t0)/span*W)}px;background:${p.k==='c'?'var(--red)':p.k==='1'?'var(--ink)':'var(--mute)'}"></i>`).join('');
+  const role=p=>p.k==='1'?cfg.k1:p.k==='c'?cfg.ck:'';
+  const el=ps.filter(p=>p.k!=='2'),dits=el.filter(p=>role(p)==='dit').map(p=>p.t1-p.t0),dahs=el.filter(p=>role(p)==='dah').map(p=>p.t1-p.t0),gaps=[];
+  for(let i=1;i<el.length;i++){const g=el[i].t0-el[i-1].t1;if(g>0&&g<cfg.lg)gaps.push(g)}
+  const secs=el.length>1?(el[el.length-1].t1-el[0].t0)/1000:0;
+  $('#tDit').textContent=dits.length?Math.round(avg(dits))+'ms':'–';$('#tDah').textContent=dahs.length?Math.round(avg(dahs))+'ms':'–';
+  $('#tGap').textContent=gaps.length?'±'+Math.round(sd(gaps))+'ms':'–';$('#tWpm').textContent=secs?(Math.round(el.length/secs*60/19*2*10)/10):'–';
+  const near=gaps.filter(g=>g>cfg.lg*0.8).length;
+  $('#verdict').textContent=el.length<6?'10回ほど打つと、リズムのばらつきと、文字が途中で切れそうな間を判定します。':near?`文字の途中の間が${near}回、LETTER GAP（${cfg.lg}ms）に近づいています。下の LETTER GAP を少し長くすると、文字が途中で切れにくくなります。`:`リズムは安定しています（ばらつき ±${Math.round(sd(gaps))}ms）。`;
+}
+$('#tClear').onclick=()=>{presses=[];live='';liveCode='';drawTest();drawLive()};
+// demo pads (no device)
+const MORSE={'.-':'a','-...':'b','-.-.':'c','-..':'d','.':'e','..-.':'f','--.':'g','....':'h','..':'i','.---':'j','-.-':'k','.-..':'l','--':'m','-.':'n','---':'o','.--.':'p','--.-':'q','.-.':'r','...':'s','-':'t','..-':'u','...-':'v','.--':'w','-..-':'x','-.--':'y','--..':'z'};
+let dT=null;
+$$('.pad').forEach(p=>{const k=p.dataset.k;
+  p.onpointerdown=e=>{e.preventDefault();p.setPointerCapture(e.pointerId);p.classList.add('down');clearTimeout(dT);onEvt(`d${k} ${Math.round(performance.now())}`)};
+  p.onpointerup=p.onpointercancel=()=>{p.classList.remove('down');onEvt(`u${k} ${Math.round(performance.now())}`);
+    if(k==='2'){onEvt('ac '+cfg.k2t);return}
+    dT=setTimeout(()=>{onEvt('ch '+(MORSE[liveCode]||'?'));dT=setTimeout(()=>onEvt('sp'),cfg.wg-cfg.lg)},cfg.lg)}});
+
+// ---------- render ----------
+const RANGES=[['lg','ms'],['wg','ms'],['db','ms'],['mp','ms'],['hold','ms'],['rs','ms'],['wpm',' WPM'],['sl',' MIN'],['led','%']];
+function render(){
+  Object.keys(OPTS).forEach(id=>{const s=$('#'+id);s.innerHTML=OPTS[id].map(a=>`<option value="${a}" ${cfg[id]===a?'selected':''}>${ACT[a][0]}</option>`).join('')});
+  RANGES.forEach(([id,u])=>{$('#'+id).value=cfg[id];$('#v-'+id).textContent=(id==='sl'&&!+cfg.sl)?'NEVER':cfg[id]+u});
+  $('#rep').checked=!!+cfg.rep;$('#rk1').checked=!!(cfg.rk&1);$('#rk2').checked=!!(cfg.rk&2);$('#eng').value=cfg.eng;
+  const dit=1200/cfg.wpm,parts=[[dit,1],[dit,0],[dit*3,2],[cfg.lg,0],[dit,1],[cfg.wg,0],[dit*3,2]],sum=parts.reduce((a,p)=>a+p[0],0);
+  $('#ruler').innerHTML=parts.map(([w,c])=>`<i style="width:${w/sum*100}%;${c?'background:'+(c===2?'var(--red)':'var(--ink)'):'border-top:1px dashed var(--mute);height:0'}"></i>`).join('');
+  const paused=status.paused==='1';
+  $('#pausedBar').hidden=!paused;$('#sTyping').textContent=paused?'PAUSED':'ON';$('#aPause').textContent=paused?'RESUME':'PAUSE';
+  $('#sEng').textContent={1:'英数',2:'無変換',0:'OFF'}[cfg.eng];$('#sSleep').textContent=+cfg.sl?cfg.sl+' MIN':'NEVER';
+  const pk=(status.packs||'').split(',').filter(Boolean).map(x=>{const [n,c]=x.split(':');return{n,c:+c}});
+  $('#sPacks').textContent=pk.length;$('#fwTxt').textContent=status.fw?'FW v'+status.fw:'';$('#fw2').textContent=status.fw?'v'+status.fw:'–';
+  drawPacks(pk);drawCodes();
+}
+function setMode(m){mode=m;
+  $('#conn').classList.toggle('on',m==='live');$('#connTxt').textContent=m==='live'?'CONNECTED':m==='demo'?'DEMO':'CONNECT';
+  $('#homeOff').hidden=m==='live';$('#homeOn').hidden=m==='off';$('#demoBar').hidden=m!=='demo';$('#pads').hidden=m!=='demo';
+  $('#testSrc').textContent=m==='demo'?'下のパッドで打つ':'デバイスで打つ';
+  $('#st1').classList.toggle('done',m==='live');$('#st2').classList.toggle('done',m==='live');
+  if(m==='off'){status={}}render()}
+
+// ---------- inputs ----------
+Object.keys(OPTS).forEach(id=>$('#'+id).onchange=e=>{cfg[id]=e.target.value;save()});
+RANGES.forEach(([id])=>$('#'+id).oninput=e=>{cfg[id]=+e.target.value;$('#v-'+id).textContent='…';save()});
+$('#rep').onchange=e=>{cfg.rep=e.target.checked?1:0;save()};
+['rk1','rk2'].forEach(id=>$('#'+id).onchange=()=>{cfg.rk=($('#rk1').checked?1:0)|($('#rk2').checked?2:0);save()});
+$('#eng').onchange=e=>{cfg.eng=+e.target.value;save()};
+$('#actList').innerHTML=Object.entries(ACT).map(([k,[n,d]])=>`<div class="row ${k==='dit'?'first':''}"><b>${n}<small>${d}</small></b></div>`).join('');
+
+// ---------- codes & packs ----------
+const STD=[['LETTERS',Object.entries(MORSE).map(([m,c])=>[c,m]).sort()],['NUMBERS',[['1','.----'],['2','..---'],['3','...--'],['4','....-'],['5','.....'],['6','-....'],['7','--...'],['8','---..'],['9','----.'],['0','-----']]],
+ ['PUNCTUATION',[['.','.-.-.-'],[',','--..--'],['?','..--..'],["'",'.----.'],['/','-..-.'],['(','-.--.'],[')','-.--.-'],[':','---...'],['=','-...-'],['+','.-.-.'],['-','-....-'],['"','.-..-.'],['@','.--.-.']]]];
+let packCache={};try{packCache=JSON.parse(localStorage.getItem('ddkPacks')||'{}')}catch(e){}
+const dots=c=>[...c].map(x=>`<i class="${x==='.'?'s':'l'}"></i>`).join('');
+function opsList(){const n=k=>Object.keys(cfg).find(x=>['k2t','k2h','c1','c2'].includes(x)&&cfg[x]===k);
+  const where={k2t:'KEY2 TAP',k2h:'KEY2 HOLD',c1:'KEY1 + KEY2',c2:'TRIGGER + KEY2'};
+  return [['SPACE','WORD GAP','手を止める'],['DEL WORD','........','短点8回（訂正の合図）'],...['bksp','enter','word','pause','eng','sleep'].filter(a=>n(a)).map(a=>[ACT[a][0],where[n(a)],ACT[a][1]])]}
+function drawCodes(){
+  const q=$('#q').value.trim().toLowerCase();let html='',cnt=0;
+  const groups=[...STD];const extra=Object.entries(packCache).flatMap(([n,items])=>items.map(([c,o])=>[o,c,n]));if(extra.length)groups.push(['FROM PACKS',extra]);
+  groups.forEach(([g,it])=>{const f=it.filter(x=>!q||x[0].toLowerCase().includes(q)||x[1].includes(q));if(!f.length)return;cnt+=f.length;
+    html+=`<div class="cat">${g}</div>`+f.map(([o,c,src])=>`<div class="code"><div class="ch ${o.length>1?'op':''}">${esc(o.replace(/[{}]/g,''))}</div><div class="dd">${dots(c)}</div><span class="src">${esc(src||'STD')}</span></div>`).join('')});
+  const ops=opsList().filter(x=>!q||x.join(' ').toLowerCase().includes(q));
+  if(ops.length){cnt+=ops.length;html+=`<div class="cat">OPERATIONS</div>`+ops.map(([n,how,d])=>`<div class="code"><div class="ch op">${esc(n)}</div><div class="dd">${/^[.-]+$/.test(how)?dots(how):`<span class="mono" style="font-size:12px">${esc(how)}</span>`}<em>${esc(d)}</em></div><span class="src">KEY</span></div>`).join('')}
+  $('#codes').innerHTML=html||'<p class="lead">見つかりません。PACKSで追加できます。</p>';$('#codeCount').textContent=cnt+' codes';
+}
+$('#q').oninput=drawCodes;
+function drawPacks(pk){
+  const list=mode==='demo'?Object.entries(packCache).map(([n,it])=>({n,c:it.length})):pk;
+  $('#packs').innerHTML=`<div class="pack"><div><b>Standard (ITU)</b><small>built-in · ${STD.reduce((a,g)=>a+g[1].length,0)} codes</small></div><span class="src">BUILT-IN</span></div>`+
+    list.map(p=>`<div class="pack"><div><b>${esc(p.n)}</b><small>${p.c} codes${packCache[p.n]?'':' · 中身はデバイス内'}</small></div><button class="btn" data-del="${esc(p.n)}">DELETE</button></div>`).join('');
+  $$('#packs [data-del]').forEach(b=>b.onclick=async()=>{const n=b.dataset.del;await cmd('px '+n);delete packCache[n];try{localStorage.setItem('ddkPacks',JSON.stringify(packCache))}catch(e){}if(mode!=='live')render();toast('Pack deleted')});
+}
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(mode==='off'){toast('Connect first');return}
+  const text=await f.text();let name=f.name.replace(/\.txt$/i,'');const items=[],bad=[];
+  text.split(/\r?\n/).forEach((l,i)=>{const m=l.match(/^#\s*name:\s*(.+)/i);if(m){name=m[1].trim();return}if(!l.trim()||l.trim().startsWith('#'))return;
+    const p=l.trim().split(/\s+/);if(p.length>=2&&/^[.-]+$/.test(p[0]))items.push([p[0],p.slice(1).join(' ')]);else bad.push(i+1)});
+  name=name.replace(/[^A-Za-z0-9_-]/g,'-').slice(0,24)||'pack';
+  if(!items.length){toast('No valid lines found');return}
+  const body=items.map(([c,o])=>`${c} ${o}\n`).join('');
+  await cmd('pb '+name);
+  for(let i=0;i<body.length;i+=150)await cmd('pd '+body.slice(i,i+150));
+  await cmd('pe');
+  packCache[name]=items;try{localStorage.setItem('ddkPacks',JSON.stringify(packCache))}catch(e){}
+  if(mode!=='live')render();
+  toast(`Added "${name}" · ${items.length} codes`+(bad.length?` · skipped line ${bad.slice(0,3).join(',')}`:''));
+};
+
+// ---------- actions ----------
+$('#conn').onclick=()=>mode==='live'?$('#drawer').classList.add('open'):connect();
+$('#connect2').onclick=connect;
+$('#demoBtn').onclick=()=>{setMode('demo');toast('Demo mode')};
+$('#disc').onclick=()=>{if(dev&&dev.gatt.connected)dev.gatt.disconnect();setMode('off');$('#drawer').classList.remove('open')};
+$('#aPause').onclick=()=>{const p=status.paused==='1'?0:1;if(mode==='live')cmd('pause '+p);else{status.paused=String(p);render()}};
+$('#resume').onclick=()=>{if(mode==='live')cmd('pause 0');else{status.paused='0';render()}};
+$('#aEng').onclick=$('#tryEng').onclick=()=>{cmd('trye');toast(mode==='live'?'Typed "test" on the connected device':'Connect to try')};
+$('#aSleep').onclick=()=>{cmd('sleep');toast(mode==='live'?'Sleeping · press KEY1 or KEY2 to wake':'Connect to try')};
+$('#reset').onclick=()=>{if(mode==='live')cmd('reset');else{cfg={...DEF};render()}toast('Defaults loaded')};
+$('#burger').onclick=()=>$('#drawer').classList.add('open');
+$$('.layer .shade').forEach(s=>s.onclick=()=>s.parentNode.classList.remove('open'));
+function show(t){['home','keys','input','codes','help'].forEach(x=>$('#t-'+x).hidden=x!==t);$$('nav.tabs button').forEach(b=>b.classList.toggle('cur',b.dataset.t===t));if(t==='input')drawTest();scrollTo(0,0)}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+if(!navigator.bluetooth)$('#noBt').hidden=false;
+setMode('off');drawLive();
+}
+</script>
+</body>
+</html>
